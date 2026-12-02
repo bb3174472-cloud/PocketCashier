@@ -22,10 +22,14 @@ fun MoreScreen(
     onReportsClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onCashSessionClick: () -> Unit,
-    onStocktakeClick: () -> Unit
+    onStocktakeClick: () -> Unit,
+    onSubscriptionClick: () -> Unit
 ) {
     Scaffold(topBar = { TopAppBar(title = { Text("العمليات الإضافية") }) }) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+            if (isManager) {
+                MoreItem("إدارة الاشتراك والباقة", Icons.Default.Star, onSubscriptionClick)
+            }
             MoreItem("إدارة الصندوق (فتح/إغلاق)", Icons.Default.PointOfSale, onCashSessionClick)
             MoreItem("الجرد الفعلي", Icons.Default.Inventory, onStocktakeClick)
             if (isManager) {

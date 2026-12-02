@@ -1,9 +1,13 @@
 package com.pocketcashier.data
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "products")
+@Entity(
+    tableName = "products",
+    indices = [Index(value = ["barcode"]), Index(value = ["name"])]
+)
 data class Product(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val name: String,

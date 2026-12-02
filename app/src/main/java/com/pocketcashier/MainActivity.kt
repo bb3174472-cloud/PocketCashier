@@ -11,7 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp // تم إضافة هذا الاستيراد الناقص
+import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -102,7 +102,8 @@ fun MainNavigation(db: AppDatabase, isManager: Boolean, isDarkTheme: Boolean, on
                     onReportsClick = { navController.navigate("reports") },
                     onSettingsClick = { navController.navigate("settings") },
                     onCashSessionClick = { navController.navigate("cash_session") },
-                    onStocktakeClick = { navController.navigate("stocktake") }
+                    onStocktakeClick = { navController.navigate("stocktake") },
+                    onSubscriptionClick = { navController.navigate("subscription") }
                 ) 
             }
             composable("stocktake") { StocktakeScreen(db.productDao(), db.stocktakeDao(), onBack = { navController.popBackStack() }) }
@@ -113,6 +114,7 @@ fun MainNavigation(db: AppDatabase, isManager: Boolean, isDarkTheme: Boolean, on
             composable("returns") { ReturnsScreen(db.returnDao()) }
             composable("reports") { ReportsScreen(db.saleDao(), db.expenseDao(), db.purchaseDao()) }
             composable("sales_history") { SalesHistoryScreen(db.saleDao(), onBack = { navController.popBackStack() }) }
+            composable("subscription") { SubscriptionScreen(db.subscriptionDao(), onBack = { navController.popBackStack() }) }
         }
     }
 }
