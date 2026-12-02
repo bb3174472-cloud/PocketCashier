@@ -5,16 +5,19 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Assessment
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -24,10 +27,11 @@ import com.github.mikephil.charting.charts.BarChart
 import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.data.BarData
 import com.github.mikephil.charting.data.BarDataSet
-import com.github.mikephil.charting.data.BarEntry
+import com.github.mikephilch.arting.data.BarEntry
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
-import com.github.mikephil.charting.utils.ColorTemplate
-import com.pocketcashier.AppNavy
+import com.pocketcashier.AccentOrange
+import com.pocketcashier.AccentTeal
+import com.pocketcashier.PrimaryBlue
 import com.pocketcashier.data.ProductDao
 import com.pocketcashier.data.SaleDao
 import com.pocketcashier.utils.NotificationHelper
@@ -46,37 +50,24 @@ fun DashboardScreen(productDao: ProductDao, saleDao: SaleDao, onViewSalesClick: 
     val totalSales by saleDao.getTotalSalesAmount().collectAsState(initial = 0.0)
     val lowStockCount = products.count { it.quantity < 5 }
 
-    // طلب إذن الإشعارات
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     
-    // حالة لحفظ بيانات الرسم البياني
     var chartEntries by remember { mutableStateOf<List<BarEntry>>(emptyList()) }
     var chartLabels by remember { mutableStateOf<List<String>>(emptyList()) }
 
     LaunchedEffect(Unit) {
-        // 1. طلب إذن الإشعارات إذا كنا على أندرويد 13+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
-        
-        // 2. فحص الإشعارات إذا كانت المنتجات قد تم تحميلها
-        if (products.isNotEmpty()) {
-            NotificationHelper.checkAndNotifyLowStock(context, products)
-        }
+        if (products.isNotEmpty()) NotificationHelper.checkAndNotifyLowStock(context, products)
 
-        // 3. جلب بيانات الرسم البياني
         withContext(Dispatchers.IO) {
             val calendar = Calendar.getInstance()
             calendar.add(Calendar.DAY_OF_YEAR, -6)
             calendar.set(Calendar.HOUR_OF_DAY, 0)
-            calendar.set(Calendar.MINUTE, 0)
-            calendar.set(Calendar.SECOND, 0)
-            calendar.set(Calendar.MILLISECOND, 0)
-            val startDate = calendar.timeInMillis
-
-            val sales = saleDao.getSalesSince(startDate)
+            val sales = saleDao.getSalesSince(calendar.timeInMillis)
             val dailySales = mutableMapOf<String, Double>()
             val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
             
@@ -88,19 +79,15 @@ fun DashboardScreen(productDao: ProductDao, saleDao: SaleDao, onViewSalesClick: 
             val entries = mutableListOf<BarEntry>()
             val labels = mutableListOf<String>()
             val displayFormat = SimpleDateFormat("MM/dd", Locale.getDefault())
-
             calendar.timeInMillis = System.currentTimeMillis()
             calendar.add(Calendar.DAY_OF_YEAR, -6)
 
             for (i in 0..6) {
                 val dateStr = dateFormat.format(calendar.time)
-                val labelStr = displayFormat.format(calendar.time)
-                val amount = dailySales[dateStr] ?: 0.0
-                entries.add(BarEntry(i.toFloat(), amount.toFloat()))
-                labels.add(labelStr)
+                entries.add(BarEntry(i.toFloat(), (dailySales[dateStr] ?: 0.0).toFloat()))
+                labels.add(displayFormat.format(calendar.time))
                 calendar.add(Calendar.DAY_OF_YEAR, 1)
             }
-
             chartEntries = entries
             chartLabels = labels
         }
@@ -109,25 +96,57 @@ fun DashboardScreen(productDao: ProductDao, saleDao: SaleDao, onViewSalesClick: 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("لوحة التحكم", fontWeight = FontWeight.Bold, color = AppNavy) },
+                title = { Text("الرئيسية", fontWeight = FontWeight.Bold) },
                 actions = {
                     IconButton(onClick = onViewSalesClick) {
-                        Icon(Icons.Default.Assessment, contentDescription = "سجل المبيعات", tint = AppNavy)
+                        Icon(Icons.Default.Receipt, contentDescription = "سجل المبيعات")
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
             )
         }
     ) { padding ->
-        Column(modifier = Modifier.padding(padding).padding(16.dp).fillMaxSize()) {
-            ModernCard("إجمالي المبيعات", "${totalSales ?: 0.0} ريال", AppNavy, Modifier.fillMaxWidth())
-            Spacer(modifier = Modifier.height(12.dp))
-            ModernCard("منتجات قاربت على النفاد", lowStockCount.toString(), Color(0xFFF44336), Modifier.fillMaxWidth())
+        Column(modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp)) {
+            
+            // شبكة الإحصائيات
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                StatCard(
+                    title = "إجمالي المبيعات",
+                    value = "${totalSales ?: 0.0} ريال",
+                    icon = Icons.Default.TrendingUp,
+                    color = AccentTeal,
+                    modifier = Modifier.weight(1f)
+                )
+                StatCard(
+                    title = "نواقص المخزون",
+                    value = "$lowStockCount منتج",
+                    icon = Icons.Default.Warning,
+                    color = AccentOrange,
+                    modifier = Modifier.weight(1f)
+                )
+            }
             
             Spacer(modifier = Modifier.height(24.dp))
-            Text("مبيعات آخر 7 أيام", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
-            Spacer(modifier = Modifier.height(8.dp))
+            Text("اختصارات سريعة", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Spacer(modifier = Modifier.height(12.dp))
             
-            Card(modifier = Modifier.fillMaxWidth().height(250.dp), elevation = CardDefaults.cardElevation(4.dp)) {
+            // أزرار الاختصارات
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                QuickAction(icon = Icons.Default.ShoppingCart, text = "البيع", modifier = Modifier.weight(1f))
+                QuickAction(icon = Icons.Default.Inventory, text = "المنتجات", modifier = Modifier.weight(1f))
+                QuickAction(icon = Icons.Default.ReceiptLong, text = "التقارير", modifier = Modifier.weight(1f))
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+            Text("مبيعات آخر 7 أيام", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Spacer(modifier = Modifier.height(12.dp))
+            
+            Card(
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                modifier = Modifier.fillMaxWidth().height(250.dp)
+            ) {
                 if (chartEntries.isNotEmpty()) {
                     AndroidView(
                         factory = { ctx ->
@@ -135,18 +154,14 @@ fun DashboardScreen(productDao: ProductDao, saleDao: SaleDao, onViewSalesClick: 
                                 description.isEnabled = false
                                 setDrawGridBackground(false)
                                 axisRight.isEnabled = false
-                                
                                 xAxis.valueFormatter = IndexAxisValueFormatter(chartLabels)
                                 xAxis.position = XAxis.XAxisPosition.BOTTOM
                                 xAxis.setDrawGridLines(false)
                                 xAxis.granularity = 1f
                                 xAxis.textSize = 10f
-
-                                val dataSet = BarDataSet(chartEntries, "المبيعات (ريال)")
-                                dataSet.colors = ColorTemplate.MATERIAL_COLORS.toList()
-                                dataSet.valueTextColor = Color.Black.toArgb()
+                                val dataSet = BarDataSet(chartEntries, "")
+                                dataSet.color = AccentTeal.hashCode()
                                 dataSet.valueTextSize = 9f
-                                
                                 data = BarData(dataSet)
                                 data.barWidth = 0.5f
                                 invalidate()
@@ -165,16 +180,34 @@ fun DashboardScreen(productDao: ProductDao, saleDao: SaleDao, onViewSalesClick: 
 }
 
 @Composable
-fun ModernCard(title: String, value: String, color: Color, modifier: Modifier) {
+fun StatCard(title: String, value: String, icon: ImageVector, color: Color, modifier: Modifier) {
     Card(
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = color),
-        elevation = CardDefaults.cardElevation(8.dp)
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.1f)),
+        elevation = CardDefaults.cardElevation(0.dp)
     ) {
-        Row(modifier = Modifier.padding(24.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(text = title, style = MaterialTheme.typography.titleMedium, color = Color.White)
-            Text(text = value, style = MaterialTheme.typography.headlineMedium, color = Color.White, fontWeight = FontWeight.Bold)
+        Column(modifier = Modifier.padding(16.dp)) {
+            Icon(icon, contentDescription = null, tint = color)
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = color)
+        }
+    }
+}
+
+@Composable
+fun QuickAction(icon: ImageVector, text: String, modifier: Modifier) {
+    Card(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(2.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(icon, contentDescription = text, tint = MaterialTheme.colorScheme.primary)
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(text, style = MaterialTheme.typography.labelLarge)
         }
     }
 }
