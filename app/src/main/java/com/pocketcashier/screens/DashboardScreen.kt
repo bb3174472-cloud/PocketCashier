@@ -5,11 +5,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -27,7 +23,7 @@ import com.github.mikephil.charting.charts.BarChart
 import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.data.BarData
 import com.github.mikephil.charting.data.BarDataSet
-import com.github.mikephilch.arting.data.BarEntry
+import com.github.mikephil.charting.data.BarEntry
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.pocketcashier.AccentOrange
 import com.pocketcashier.AccentTeal
@@ -67,7 +63,12 @@ fun DashboardScreen(productDao: ProductDao, saleDao: SaleDao, onViewSalesClick: 
             val calendar = Calendar.getInstance()
             calendar.add(Calendar.DAY_OF_YEAR, -6)
             calendar.set(Calendar.HOUR_OF_DAY, 0)
-            val sales = saleDao.getSalesSince(calendar.timeInMillis)
+            calendar.set(Calendar.MINUTE, 0)
+            calendar.set(Calendar.SECOND, 0)
+            calendar.set(Calendar.MILLISECOND, 0)
+            val startDate = calendar.timeInMillis
+
+            val sales = saleDao.getSalesSince(startDate)
             val dailySales = mutableMapOf<String, Double>()
             val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
             
@@ -108,7 +109,6 @@ fun DashboardScreen(productDao: ProductDao, saleDao: SaleDao, onViewSalesClick: 
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize().padding(16.dp)) {
             
-            // شبكة الإحصائيات
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatCard(
                     title = "إجمالي المبيعات",
@@ -130,7 +130,6 @@ fun DashboardScreen(productDao: ProductDao, saleDao: SaleDao, onViewSalesClick: 
             Text("اختصارات سريعة", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.height(12.dp))
             
-            // أزرار الاختصارات
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 QuickAction(icon = Icons.Default.ShoppingCart, text = "البيع", modifier = Modifier.weight(1f))
                 QuickAction(icon = Icons.Default.Inventory, text = "المنتجات", modifier = Modifier.weight(1f))
