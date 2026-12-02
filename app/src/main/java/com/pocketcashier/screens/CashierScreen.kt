@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape // ✅ تم إضافة هذا الاستيراد
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -92,13 +93,10 @@ fun CashierScreen(
         },
         bottomBar = {
             if (cart.isNotEmpty()) {
-                // شريط الدفع السفلي بتصميم عصري
                 Surface(
                     shadowElevation = 16.dp,
                     color = MaterialTheme.colorScheme.surface,
-                    shape = MaterialTheme.shapes.large.copy(
-                        topStart = 24.dp, topEnd = 24.dp, bottomStart = 0.dp, bottomEnd = 0.dp
-                    )
+                    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 0.dp, bottomEnd = 0.dp) // ✅ تم إصلاح الخطأ هنا
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -192,7 +190,6 @@ fun CashierScreen(
         }
     }
 
-    // (نوافذ الدفع والتعليق والإدخال اليدوي تبقى كما هي دون تغيير لضمان عدم كسر الوظائف)
     if (showCheckoutDialog) {
         var discountStr by remember { mutableStateOf("0") }
         var paidStr by remember { mutableStateOf(totalAmount.toString()) }

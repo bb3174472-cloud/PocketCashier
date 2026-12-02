@@ -14,14 +14,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// ألوان الهوية الجديدة (أزرق داكن ملكي + أخضر زمردي)
-val PrimaryBlue = Color(0xFF0F172A) // كحلي عميق جداً
+val PrimaryBlue = Color(0xFF0F172A)
 val SecondaryBlue = Color(0xFF1E293B)
-val AccentTeal = Color(0xFF10B981) // أخضر زمردي للأرباح والنجاح
-val AccentOrange = Color(0xFFF59E0B) // للتنبيهات
-val AccentRed = Color(0xFFEF4444) // للخسائر والأخطاء
-val BackgroundLight = Color(0xFFF8FAFC) // رمادي فاتح جداً مريح للعين
+val AccentTeal = Color(0xFF10B981)
+val AccentOrange = Color(0xFFF59E0B)
+val AccentRed = Color(0xFFEF4444)
+val BackgroundLight = Color(0xFFF8FAFC)
 val SurfaceLight = Color(0xFFFFFFFF)
+
+// أسماء بديلة لشاشة الدخول
+val AppNavy = PrimaryBlue
+val AppBlue = SecondaryBlue
+val AppGold = AccentTeal
 
 val LightColors = lightColorScheme(
     primary = PrimaryBlue,
@@ -47,14 +51,12 @@ val DarkColors = darkColorScheme(
     error = AccentRed
 )
 
-// توحيد الزوايا (شكل دائري احترافي)
 val AppShapes = Shapes(
     small = RoundedCornerShape(8.dp),
     medium = RoundedCornerShape(12.dp),
     large = RoundedCornerShape(20.dp)
 )
 
-// توحيد الخطوط
 val AppTypography = Typography(
     headlineLarge = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold, fontSize = 32.sp),
     headlineMedium = TextStyle(fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold, fontSize = 24.sp),
