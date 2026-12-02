@@ -25,7 +25,18 @@ interface SaleDao {
     @Query("SELECT SUM(totalAmount) FROM sales WHERE timestamp >= :startOfDay")
     fun getTodaySalesAmount(startOfDay: Long): Flow<Double?>
 
-    // دالة جديدة لجلب فواتير آخر 7 أيام للرسم البياني
     @Query("SELECT * FROM sales WHERE timestamp >= :startDate")
     suspend fun getSalesSince(startDate: Long): List<Sale>
+
+    @Query("SELECT COUNT(*) FROM sales")
+    fun getTotalInvoicesCount(): Flow<Int>
+
+    // استعلام للمنتجات الأكثر مبيعاً
+    @Query("SELECT productName, SUM(quantity) as totalSold FROM sale_items GROUP BY productName ORDER BY totalSold DESC LIMIT 5")
+    fun getTopSellingProducts(): Flow<List<TopProduct>>
 }
+
+data class TopProduct(
+    val productName: String,
+    val totalSold: Int
+)
